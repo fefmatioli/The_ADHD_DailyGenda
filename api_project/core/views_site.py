@@ -2,13 +2,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from datetime import date
 from .models import Note, Task, Event
-from .forms import NoteForm, TaskForm, EventForm, CustomUserCreationForm
+from .forms import NoteForm, TaskForm, EventForm, CustomUserCreationForm, ProfileForm
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 import calendar
-from datetime import date
 from django.utils import timezone
-from .models import Event
+from django.contrib import messages
 
 @login_required
 def dashboard(request):
@@ -195,7 +194,19 @@ def signup(request):
         form = CustomUserCreationForm()
     return render(request, "signup.html", {"form": form})
 
-
 def user_logout(request):
     logout(request)             
     return redirect("login") 
+
+@login_required
+def account(request):
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated.")
+            return redirect("account")
+    else:
+        form = ProfileForm(instance=request.user)
+
+    return render(request, "account.html", {"form": form})

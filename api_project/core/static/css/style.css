@@ -21,7 +21,8 @@
   --radius-lg: 14px;
   --radius-md: 12px;
 
-  --sidebar-w: 290px;
+  --sidebar-w: clamp(260px, 22vw, 280px);
+  --sidebar-w-collapsed: 90px;
 }
 
 /* ===== Dark theme ===== */
@@ -70,8 +71,8 @@ html, body{ height: 100%; }
 body{
   margin: 0;
   font-family: "Lexend", sans-serif;
-  background: var(--color-bg);
   color: var(--color-text);
+  background: var(--color-bg);
 }
 a{ color: inherit; text-decoration: none; }
 button, input, select, textarea{ font: inherit; }
@@ -84,25 +85,93 @@ h1, h2, h3{ margin: 0; }
   min-height: 100vh;
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
+  align-items: stretch;
 }
 
 /* ===== Sidebar ===== */
 .sidebar{
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  position: relative; 
+  min-height: 100vh;
+
   padding: 1.25rem;
   background: var(--color-card);
   border-right: 1px solid var(--color-border);
+
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 0.75rem;
+
+  overflow-x: hidden;
+  overflow-y: visible; 
 }
 
 .sidebar-top{
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.sidebar-bottom{
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sidebar-brand-row{
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sidebar-brand{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-soft);
+  border: 1px solid var(--color-border);
+}
+
+.sidebar-toggle{
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover{
+  background: var(--color-soft);
+}
+
+.ico{
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Links com ícone */
+.sidebar-link{
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  font-weight: 800;
 }
 
 .sidebar-links{
@@ -111,16 +180,118 @@ h1, h2, h3{ margin: 0; }
   gap: 0.35rem;
 }
 
-.sidebar-link{
-  padding: 0.55rem 0.7rem;
-  border-radius: 12px;
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  font-weight: 800;
-}
-
 .sidebar-link:hover{
   background: var(--color-soft);
+}
+
+.sidebar-box{
+  padding: 0.95rem;
+  border-radius: var(--radius-lg);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+}
+
+/* ===== Sidebar collapsed (rail) ===== */
+html[data-sidebar="collapsed"] .app-shell{
+  grid-template-columns: var(--sidebar-w-collapsed) 1fr;
+}
+
+html[data-sidebar="collapsed"] .sidebar{
+  padding: 0.75rem;
+  gap: 0.75rem;
+}
+
+/* o que não faz sentido no rail */
+html[data-sidebar="collapsed"] .brand-text,
+html[data-sidebar="collapsed"] .user-email,
+html[data-sidebar="collapsed"] .user-name,
+html[data-sidebar="collapsed"] .box-title,
+html[data-sidebar="collapsed"] .theme-actions,
+html[data-sidebar="collapsed"] .nav-label{
+  display: none;
+}
+
+/* wrappers deixam de parecer cards */
+html[data-sidebar="collapsed"] .sidebar-box{
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+html[data-sidebar="collapsed"] .sidebar-top,
+html[data-sidebar="collapsed"] .sidebar-bottom{
+  width: 100%;
+  align-items: center;
+}
+
+html[data-sidebar="collapsed"] .sidebar-brand-row{
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* brand sem pill */
+html[data-sidebar="collapsed"] .sidebar-brand{
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-sidebar="collapsed"] .brand-logo{
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+/* user some por completo no rail */
+html[data-sidebar="collapsed"] .sidebar-user{
+  display: none;
+}
+
+/* links viram botões quadrados */
+html[data-sidebar="collapsed"] .sidebar-links{
+  gap: 0.6rem;
+}
+
+html[data-sidebar="collapsed"] .sidebar-link,
+html[data-sidebar="collapsed"] .btn-logout{
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 14px;
+}
+
+.nav-ico{
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: block;
+}
+
+.nav-label{
+  display: inline-block;
+}
+
+.content{
+  min-width: 0;
+  margin-left: 0;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  max-width: 1600px;
+  width: 100%;
 }
 
 .brand{
@@ -133,13 +304,6 @@ h1, h2, h3{ margin: 0; }
   border: 1px solid var(--color-border);
 }
 
-.brand-dot{
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-  background: var(--color-primary);
-}
-
 .brand-logo{
   height: 52px;
   width: auto;
@@ -149,13 +313,6 @@ h1, h2, h3{ margin: 0; }
 .brand-text{
   font-weight: 800;
   letter-spacing: 0.2px;
-}
-
-.sidebar-box{
-  padding: 0.95rem;
-  border-radius: var(--radius-lg);
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
 }
 
 .user-name{
@@ -179,10 +336,17 @@ h1, h2, h3{ margin: 0; }
 .theme-actions{
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+}
+
+.theme-actions-row{
+  display: flex;
+  gap: 0.5rem;
 }
 
 .theme-btn{
+  width: 100%;
+  text-align: center;
   border: 1px solid var(--color-border);
   background: var(--color-card);
   color: var(--color-text);
@@ -194,18 +358,14 @@ h1, h2, h3{ margin: 0; }
 
 .theme-btn:hover{
   filter: brightness(0.98);
-}
-
-.sidebar-bottom{
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  background: var(--color-soft);
 }
 
 /* ===== Content ===== */
 .content{
+  margin-left: 0;
   padding: 2rem clamp(1rem, 4vw, 3rem);
-  max-width: 1400px;
+  max-width: 1600px;
   width: 100%;
 }
 
@@ -240,12 +400,16 @@ h1, h2, h3{ margin: 0; }
   text-align: center;
 }
 
+.page-header aside{
+  margin-top: 0.75rem;
+}
+
 /* ===== Dashboard grid ===== */
 .dashboard-grid{
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(560px, 2fr) minmax(360px, 1fr);
   gap: 1.4rem;
-  align-items: start;
+  align-items: flex-start;
 }
 
 /* ===== Cards ===== */
@@ -553,16 +717,21 @@ h1, h2, h3{ margin: 0; }
 }
 
 @media (max-width: 860px){
-  .app-shell{
-    grid-template-columns: 1fr;
-  }
-
   .sidebar{
     position: relative;
+    width: 100%;
     height: auto;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
+
+  .content{
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .app-shell, .sidebar{ transition: none !important; }
 }
 
 /* ===== Auth layout ===== */
@@ -572,6 +741,13 @@ h1, h2, h3{ margin: 0; }
   grid-template-rows: auto 1fr;
   padding: 1.5rem;
   gap: 1rem;
+  background: var(--color-bg);
+  background-image: none !important;
+}
+
+.auth-content{
+  width: 100%;
+  max-width: 680px;
 }
 
 .auth-topbar{

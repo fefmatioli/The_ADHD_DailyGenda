@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from . import views_site
 
@@ -20,4 +20,7 @@ urlpatterns = [
     path("signup/", views_site.signup, name="signup"), 
     path("calendar/", views_site.calendar_month, name="calendar_month"),
     path("calendar/<int:year>/<int:month>/", views_site.calendar_month, name="calendar_month"),
+    path("account/", views_site.account, name="account"),
+    path("account/password/", auth_views.PasswordChangeView.as_view(template_name="auth/password_change.html", success_url=reverse_lazy("password_change_done")),name="password_change"),
+    path("account/password/done/", auth_views.PasswordChangeDoneView.as_view( template_name="auth/password_change_done.html",),name="password_change_done",),
 ]

@@ -6,6 +6,16 @@
   <header class="page-header">
     <h1>Calendar</h1>
     <p class="page-subtitle">Your month at a glance, with a clear event list.</p>
+    <aside>
+      <a class="btn-ghost" href="{% url 'dashboard' %}">Back to dashboard</a>
+      <form id="event-form" class="hidden-form" method="post" action="{% url 'create_event' %}">
+          {% csrf_token %}
+          {{ event_form.as_p }}
+          <div class="form-actions">
+            <button type="submit" class="btn-submit">Save event</button>
+          </div>
+        </form>
+    </aside>
   </header>
 
   <div class="dashboard-grid">
